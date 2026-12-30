@@ -63,7 +63,6 @@ def update_course(
 
     for field, value in payload.items():
         setattr(row, field, value)
-
     db.commit()
     db.refresh(row)
     return Courseresponse.model_validate(row)
