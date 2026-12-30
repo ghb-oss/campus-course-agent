@@ -40,17 +40,30 @@ def create_course(db: Session, data: CourseCreaterequest) -> Courseresponse:
     return Courseresponse.model_validate(course)
 
 
-def update_course(db: Session, course_id:int, data: CourseUpdaterequest) -> Courseresponse:
+def update_course(
+    db: Session, course_id: int, data: CourseUpdaterequest
+) -> Courseresponse:
     "更新课程"
     row = db.query(Course).filter(Course.id == course_id).first()
     if not row:
-        raise BusinessException(message='课程不存在')
+        raise BusinessException(message="课程不存在")
     payload = data.model_dump(exclude_none=True)
-    if 'name' in payload:
-        payload['name'] = payload['name'].strip()
+    if "name" in payload:
+        payload["name"] = payload["name"].strip()
     if "code" in payload:
-        code=payload['code'].strip()
-        conflict = db.query(Course).filter(Course.code == code,Course.id !=course_id).first()
+        code = payload["code"].strip()
+        conflict = (
+            db.query(Course).filter(Course.code == code, Course.id != course_id).first()
+        )
         if conflict:
-            raise BusinessException(message='课程编号已存在')
-    return Courseresponse.model_validate(course)
+            raise BusinessException(message="课程编号已存在")
+        payload["code"] = code
+    if "description" in payload:
+        payload["description"] = payload["description"].strip()
+
+    for field, value in payload.items():
+        setattr(row, field, value)
+
+    db.commit()
+    db.refresh(row)
+    return Courseresponse.model_validate(row)
