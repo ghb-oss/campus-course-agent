@@ -1,0 +1,56 @@
+from sqlalchemy.orm import Session
+from sqlalchemy import or_
+from app.common.exceptions import BusinessException
+from app.models.course import Course
+from app.schemas.course import CourseCreaterequest, CourseUpdaterequest, Courseresponse
+
+
+def list_course(db: Session, keywords: str | None = None) -> list[Courseresponse]:
+    "课程的列表"
+    query = db.query(Course)
+    if keywords and keywords.strip():
+        kw = f"%{keywords.strip()}%"
+        query = query.filter(
+            or_(
+                Course.name.ilike(kw),
+                Course.code.ilike(kw),
+                Course.description.ilike(kw),
+            )
+        )
+    rows = query.order_by(Course.id.desc).all()
+    return [Courseresponse.model_validate(row) for row in rows]
+
+
+def create_course(db: Session, data: CourseCreaterequest) -> Courseresponse:
+    "新增课程"
+    if not data.code.strip():
+        raise BusinessException(message="课程编码必传")
+    exist = db.query(Course).filter(Course.code == data.code.strip()).first()
+    if exist:
+        raise BusinessException(message="课程编码已存在")
+    course = Course(
+        name=data.name.strip(),
+        code=data.code.strip(),
+        description=(data.description or "").strip() or None,
+        status=data.status if data.status in (0, 1) else 1,
+    )
+    db.add(course)
+    db.commit()
+    db.refresh(course)
+    return Courseresponse.model_validate(course)
+
+
+def update_course(db: Session, course_id:int, data: CourseUpdaterequest) -> Courseresponse:
+    "更新课程"
+    row = db.query(Course).filter(Course.id == course_id).first()
+    if not row:
+        raise BusinessException(message='课程不存在')
+    payload = data.model_dump(exclude_none=True)
+    if 'name' in payload:
+        payload['name'] = payload['name'].strip()
+    if "code" in payload:
+        code=payload['code'].strip()
+        conflict = db.query(Course).filter(Course.code == code,Course.id !=course_id).first()
+        if conflict:
+            raise BusinessException(message='课程编号已存在')
+    return Courseresponse.model_validate(course)
