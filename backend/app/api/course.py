@@ -10,6 +10,10 @@ from app.schemas.course import CourseUpdateRequest
 
 router = APIRouter(prefix="/course", tags=["课程相关的API接口"])
 
+# api层的作用就是，把前端发来的参数或者是数据包，
+# 通过调用service里的函数执行具体的业务逻辑
+# 再返回
+
 
 @router.get("")
 def list_course(
@@ -17,8 +21,10 @@ def list_course(
     _: User = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    data = course_service.list_course(db, keywords)
-    return Response.success(data=data)
+    data = course_service.list_course(
+        db, keywords
+    )  # 传入数据库与参数到service层，并用data接收返回的对象
+    return Response.success(data=data)  # 再通过函数将data返回前端
 
 
 @router.post("")
@@ -48,5 +54,5 @@ def delete_course(
     _: User = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    course = course_service.delete_course(db, course_id)
+    course_service.delete_course(db, course_id)
     return Response.success()
