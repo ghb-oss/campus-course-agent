@@ -38,7 +38,7 @@ def update_course(
     _: User = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    course = course_service.update_course(db, data)
+    course = course_service.update_course(db, course_id, data)
     return Response.success(data=course)
 
 
