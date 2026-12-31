@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 # 先引入BaseModel与ConfigDict
 # 前者作用是让下面的类可以继承BaseModel类，进而可以实现自动检查，后者是引入一种
+# 模式，可以让
 
 
 class CourseCreateRequest(BaseModel):
@@ -34,3 +35,4 @@ class CourseResponse(BaseModel):
     description: str | None = None
     status: int
     model_config = ConfigDict(from_attributes=True)
+    # 作用是可以

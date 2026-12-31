@@ -10,20 +10,23 @@ from app.schemas.course import CourseUpdateRequest
 
 router = APIRouter(prefix="/course", tags=["课程相关的API接口"])
 
-# api层的作用就是，把前端发来的参数或者是数据包，
-# 通过调用service里的函数执行具体的业务逻辑
-# 再返回
+# 当数据通过schemas校验后，来到api层，此时数据已经变成了python对象
+# 再根据该请求的方法路由到要执行的函数
+#
 
 
+# GET方法无需参数，因此参数为空字符
 @router.get("")
+# 先定义该函数需要的参数，前端直接将搜索词通过网址传过来，
 def list_course(
-    keywords: str | None = Query(default=None, description="按名称编码简介模糊查询"),
+    # 下面一行的意思是，关键字要么传字符串，要么不传，不传就为None
+    # Query是用来告诉框架，这个参数是查询参数，默认为空，说明是按照后面的要求查询
+    keywords: str | None = Query(default=None, description="按名称/编码/简介模糊查询"),
     _: User = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    data = course_service.list_course(
-        db, keywords
-    )  # 传入数据库与参数到service层，并用data接收返回的对象
+    data = course_service.list_course(db, keywords)
+    # 传入数据库与参数到service层，并用data接收返回的对象
     return Response.success(data=data)  # 再通过函数将data返回前端
 
 
