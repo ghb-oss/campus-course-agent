@@ -2,10 +2,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from app.common.exceptions import BusinessException
 from app.models.course import Course
-from app.schemas.course import CourseCreaterequest, CourseUpdaterequest, Courseresponse
+from app.schemas.course import CourseCreateRequest, CourseUpdateRequest, CourseResponse
 
 
-def list_course(db: Session, keywords: str | None = None) -> list[Courseresponse]:
+def list_course(db: Session, keywords: str | None = None) -> list[CourseResponse]:
     "课程的列表"
     query = db.query(Course)
     if keywords and keywords.strip():
@@ -18,10 +18,10 @@ def list_course(db: Session, keywords: str | None = None) -> list[Courseresponse
             )
         )
     rows = query.order_by(Course.id.desc).all()
-    return [Courseresponse.model_validate(row) for row in rows]
+    return [CourseResponse.model_validate(row) for row in rows]
 
 
-def create_course(db: Session, data: CourseCreaterequest) -> Courseresponse:
+def create_course(db: Session, data: CourseCreateRequest) -> CourseResponse:
     "新增课程"
     if not data.code.strip():
         raise BusinessException(message="课程编码必传")
@@ -37,12 +37,12 @@ def create_course(db: Session, data: CourseCreaterequest) -> Courseresponse:
     db.add(course)
     db.commit()
     db.refresh(course)
-    return Courseresponse.model_validate(course)
+    return CourseResponse.model_validate(course)
 
 
 def update_course(
-    db: Session, course_id: int, data: CourseUpdaterequest
-) -> Courseresponse:
+    db: Session, course_id: int, data: CourseUpdateRequest
+) -> CourseResponse:
     "更新课程"
     row = db.query(Course).filter(Course.id == course_id).first()
     if not row:
@@ -65,4 +65,12 @@ def update_course(
         setattr(row, field, value)
     db.commit()
     db.refresh(row)
-    return Courseresponse.model_validate(row)
+    return CourseResponse.model_validate(row)
+
+
+def delete_course(db: Session, course_id: int):
+    row = db.query(Course).filter(Course.id == course_id).first()
+    if not row:
+        raise BusinessException(message="课程不存在")
+    db.delete(row)
+    db.commit()

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
 
-class CourseCreaterequest(BaseModel):
+class CourseCreateRequest(BaseModel):
     "新增课程的请求对象"
 
     name: str
@@ -10,7 +10,7 @@ class CourseCreaterequest(BaseModel):
     status: int = 1
 
 
-class CourseUpdaterequest(BaseModel):
+class CourseUpdateRequest(BaseModel):
     "更新课程（可选）"
 
     name: str | None = None
@@ -19,7 +19,7 @@ class CourseUpdaterequest(BaseModel):
     status: int | None = None
 
 
-class Courseresponse(BaseModel):
+class CourseResponse(BaseModel):
     "课程返回数据（可选）"
 
     id: int
