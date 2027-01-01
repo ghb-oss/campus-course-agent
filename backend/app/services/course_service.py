@@ -17,7 +17,12 @@ def list_course(db: Session, keywords: str | None = None) -> list[CourseResponse
                 Course.description.ilike(kw),
             )
         )
+    # rows是list[Course],里面每一项都是ORM对象，字段齐全但含内部字段，比如create_time
     rows = query.order_by(Course.id.desc).all()
+    # 由于实际上用不到部分字段，因此将其重新过滤，按照CourseResponse类的字段要求
+    # 重新把每一个ORM对象转为CourseResponse对象，方便操作
+    # 下面的是列表递推式，CourseResponse对象可以调用这个函数，是因为继承了BaseModel
+    # CourseResponse.model_validate()的作用是把每一个ORM对象转为CourseResponse对象
     return [CourseResponse.model_validate(row) for row in rows]
 
 
@@ -28,12 +33,15 @@ def create_course(db: Session, data: CourseCreateRequest) -> CourseResponse:
     exist = db.query(Course).filter(Course.code == data.code.strip()).first()
     if exist:
         raise BusinessException(message="课程编码已存在")
+
+    # 创建Course实例，将需要新增的参数写入实例
     course = Course(
         name=data.name.strip(),
         code=data.code.strip(),
         description=(data.description or "").strip() or None,
         status=data.status if data.status in (0, 1) else 1,
     )
+    # 数据库三件套，新增，提交，刷新，这里新增相当于写好了sql语句但没提交
     db.add(course)
     db.commit()
     db.refresh(course)

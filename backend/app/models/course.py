@@ -2,6 +2,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String
 from app.database import Base
 
+# 本文件定义ORM映射：Course类对应course表，属性对应字段
+# 有了映射就不用手写sql，创建实例，改属性，查询都通过Session操作对象
+# 查询结果也会自动装配为Course对象返回
+
 
 class Course(Base):
     __tablename__ = "course"
