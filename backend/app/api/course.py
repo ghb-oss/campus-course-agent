@@ -9,7 +9,7 @@ from app.services import course_service
 from app.schemas.course import CourseUpdateRequest
 
 # 意思是当前端传来的请求路径中有course，则在本文件的路由下面寻找方法
-router = APIRouter(prefix="/course", tags=["课程相关的API接口"])
+router = APIRouter(prefix="/courses", tags=["课程相关的API接口"])
 
 # 当数据通过schemas校验后，来到api层，此时数据已经变成了python对象
 # 再根据该请求的方法路由到要执行的函数

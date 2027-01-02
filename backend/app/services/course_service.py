@@ -18,7 +18,7 @@ def list_course(db: Session, keywords: str | None = None) -> list[CourseResponse
             )
         )
     # rows是list[Course],里面每一项都是ORM对象，字段齐全但含内部字段，比如create_time
-    rows = query.order_by(Course.id.desc).all()
+    rows = query.order_by(Course.id.desc()).all()
     # 由于实际上用不到部分字段，因此将其重新过滤，按照CourseResponse类的字段要求
     # 重新把每一个ORM对象转为CourseResponse对象，方便操作
     # 下面的是列表递推式，CourseResponse对象可以调用这个函数，是因为继承了BaseModel
