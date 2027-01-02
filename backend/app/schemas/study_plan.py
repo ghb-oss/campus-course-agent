@@ -18,4 +18,6 @@ class StudyPlanResponse(BaseModel):
 
     content: str
 
+    create_time: datetime | None = None
+
     model_config = ConfigDict(from_attributes=True)

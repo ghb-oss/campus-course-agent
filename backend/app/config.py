@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     JWT_EXPIRE_HOURS: int = 24
     JWT_ALGORITHM: str = "HS256"
 
+    MCP_HOST: str = "127.0.0.1"
+    MCP_PORT: int = 8001
+    MCP_PATH: str = "/mcp"
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env", env_file_encoding="utf-8"
     )
