@@ -5,6 +5,8 @@ from app.api.files import router as files_router
 from app.api.course import router as course_router
 from app.api.schedule import router as schedule_router
 from app.api.study_plan import router as study_plan_router
+from app.api.material import router as material_router
+from app.api.agent import router as agent_router
 
 api = APIRouter(prefix="/api")
 
@@ -14,3 +16,5 @@ api.include_router(files_router)
 api.include_router(course_router)
 api.include_router(schedule_router)
 api.include_router(study_plan_router)
+api.include_router(material_router)
+api.include_router(agent_router)

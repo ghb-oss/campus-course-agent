@@ -1,6 +1,14 @@
-from app.models import User
-from app.models import Course
-from app.models import Schedule
-from app.models import StudyPlan
+from .course import Course
+from .material import CourseMaterial, MaterialChunk
+from .schedule import Schedule
+from .study_plan import StudyPlan
+from .user import User
 
-__all__ = ["User", "Course", "Schedule", "StudyPlan"]
+__all__ = [
+    "User",
+    "Course",
+    "Schedule",
+    "StudyPlan",
+    "CourseMaterial",
+    "MaterialChunk",
+]

@@ -1,8 +1,19 @@
-# 校园课程智能助手 · 业务脚手架
+# 校园课程智能助手（AI Agent + RAG + MCP）
 
-本仓库是 **FastAPI+Vue3通用业务脚手架**。
+基于 **FastAPI + Vue3** 的全栈 AI 项目：业务底座（登录注册、用户/课程/课表/学习计划管理）之上，接入 FastMCP 工具、ReAct Agent、SSE 流式对话与课程资料 RAG 检索。学生可以用自然语言查自己的课表、根据课程资料提问、保存学习计划。
 
-当前工程只提供 登录注册、用户管理、个人信息、文件上传等底座能力。
+## 功能一览
+
+| 模块 | 能力 |
+| --- | --- |
+| 业务底座 | 登录注册、JWT 鉴权、用户管理、个人信息、文件上传 |
+| 课程管理 | 课程增删改查；已排课课程禁止删除并给出提示 |
+| 课表管理 | 管理员排课；学生只能查看自己的课表（防越权） |
+| 学习计划 | 学生保存/查看/删除自己的学习计划（支持 Markdown） |
+| MCP 工具 | FastMCP Streamable HTTP 服务：`get_my_schedules`、`search_course_materials`、`save_study_plan`；JWT 转发校验，无 token/越权拒绝 |
+| ReAct Agent | OpenAI 兼容 LLM 工具调用循环；无 API key 时自动降级为规则直答，仍可演示查课表/查资料/存计划 |
+| SSE 流式对话 | 前端逐字输出，显示工具调用状态与资料出处 |
+| 课程资料 RAG | 管理员上传 txt/md/pdf，自动提取文本、分块、Embedding 入库（Chroma，本地哈希向量降级），检索带出处 |
 
 ## 已包含能力
 
@@ -132,6 +143,28 @@ VsCode Python相关的配置，搜索 打开  settings.json，设置文件保存
 
 
 
+### 启动 MCP 服务（新开一个终端）
+
+```bash
+cd backend
+python mcp_server.py   # 默认监听 127.0.0.1:8001/mcp
+```
+
+Agent 通过 MCP Client 调用工具，并把前端的 JWT 转发给 MCP 服务校验身份。MCP 服务未启动时 Agent 会降级为进程内直连，功能可用但工具状态会标注“本地降级”。
+
+### LLM 配置（可选）
+
+在 `backend/.env` 中填写（OpenAI 兼容接口，如 DeepSeek/通义/OpenAI）：
+
+```env
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=
+LLM_MODEL=gpt-4o-mini
+EMBEDDING_MODEL=text-embedding-3-small
+```
+
+`LLM_API_KEY` 留空也能演示：Agent 走规则降级、RAG 走本地哈希向量；填上 key 后自动切换为真实模型 ReAct + Embedding。切勿把真实 key 提交到仓库。
+
 ## 3. 启动前端
 
 ```powershell
@@ -211,4 +244,28 @@ VsCode配置，搜索 打开  settings.json，设置文件保存格式化：
 ## 说明
 
 - 请勿把含真实密码的 `.env` 提交到公开仓库；对外分享时使用占位配置
-- 本 README 描述的是**业务脚手架**的启动方式，不是完整 AI Agent 成品的使用说明
+- 演示账号为教学用途，部署到公网前务必修改密码与 `JWT_SECRET_KEY`
+
+## 架构图解
+
+```mermaid
+flowchart LR
+    U[学生/管理员浏览器 Vue3] -->|HTTP / SSE| API[FastAPI 后端 8000]
+    API --> DB[(MySQL / SQLite)]
+    API -->|MCP Client + JWT 转发| MCP[FastMCP 服务 8001]
+    MCP --> DB
+    MCP --> RAG[RAG 检索]
+    RAG --> CH[(Chroma 向量库)]
+    API -->|ReAct 工具调用| LLM[LLM OpenAI 兼容接口<br/>无 key 时规则降级]
+    ADMIN[管理员上传 txt/md/pdf] --> API
+    API -->|提取/分块/Embedding| CH
+```
+
+## 冒烟测试
+
+```bash
+cd backend
+python tests/test_smoke.py
+```
+
+用 SQLite 临时库验证：资料上传入库与检索、学生无权上传、Agent 查课表/存计划/资料问答、SSE 流式、MCP 工具 JWT 鉴权与跨用户隔离。

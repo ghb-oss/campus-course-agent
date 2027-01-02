@@ -43,6 +43,14 @@
               <el-icon><icon-menu /></el-icon>
               <span>系统首页</span>
             </el-menu-item>
+            <el-menu-item index="/manager/agent-chat">
+              <el-icon><ChatDotRound /></el-icon>
+              <span>AI助手</span>
+            </el-menu-item>
+            <el-menu-item index="/manager/materials" v-if="userInfo?.role === 'admin'">
+              <el-icon><FolderOpened /></el-icon>
+              <span>课程资料</span>
+            </el-menu-item>
             <el-menu-item index="/manager/schedule" v-if="userInfo?.role === 'student'">
               <el-icon><Calendar /></el-icon>
               <span>我的课表</span>
@@ -77,7 +85,7 @@
 import router from '@/router'
 import { logout } from '@/utils/auth'
 import { useUser } from '@/utils/user'
-import { Menu as IconMenu, Reading, User, Calendar, Notebook } from '@element-plus/icons-vue'
+import { Menu as IconMenu, Reading, User, Calendar, Notebook, ChatDotRound, FolderOpened } from '@element-plus/icons-vue'
 
 const { userInfo } = useUser()
 

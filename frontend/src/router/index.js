@@ -25,6 +25,16 @@ const router = createRouter({
           path: 'study-plan',
           name: 'StudyPlan',
           component: () => import('@/views/StudyPlan.vue')
+        },
+        {
+          path: 'agent-chat',
+          name: 'AgentChat',
+          component: () => import('@/views/AgentChat.vue')
+        },
+        {
+          path: 'materials',
+          name: 'MaterialManage',
+          component: () => import('@/views/MaterialManage.vue')
         }
       ]
     },
