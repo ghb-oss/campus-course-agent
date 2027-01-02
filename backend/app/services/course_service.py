@@ -3,6 +3,7 @@ from sqlalchemy import or_
 from app.common.exceptions import BusinessException
 from app.models.course import Course
 from app.schemas.course import CourseCreateRequest, CourseUpdateRequest, CourseResponse
+from app.models.schedule import Schedule
 
 
 def list_course(db: Session, keywords: str | None = None) -> list[CourseResponse]:
@@ -80,5 +81,8 @@ def delete_course(db: Session, course_id: int):
     row = db.query(Course).filter(Course.id == course_id).first()
     if not row:
         raise BusinessException(message="课程不存在")
+    used = db.query(Schedule).filter(Schedule.course_id == course_id).first()
+    if used:
+        raise BusinessException(message="该课程已关联课表，无法删除")
     db.delete(row)
     db.commit()
